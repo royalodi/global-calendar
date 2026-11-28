@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GlobalCalendar - International public holiday planner with interactive calendar, live countdowns, and iCal/Google Calendar export.">
+    <title>GlobalCalendar - International Holiday Planner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fullcalendar/core@5.11.3/main.min.css" rel="stylesheet">
+    <link href="styles/main.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="brand">
+                        <i class="fas fa-calendar-alt brand-icon" aria-hidden="true"></i>
+                        <h1 class="logo">GlobalCalendar</h1>
+                    </div>
+                    <div class="header-actions">
+                        <div class="theme-toggle">
+                            <button id="themeToggle" class="btn-toggle" type="button" aria-label="Toggle dark mode">
+                                <i class="fas fa-moon"></i>
+                                <i class="fas fa-sun"></i>
+                            </button>
+                        </div>
+                        <div class="language-selector">
+                            <select id="languageSelect" class="form-select" aria-label="Select interface language">
+                                <option value="en">English</option>
+                                <option value="es">Español</option>
+                                <option value="fr">Français</option>
+                                <option value="de">Deutsch</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="container">
+                <section class="controls-section" aria-label="Holiday search controls">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <div class="country-selector">
+                                <label for="countrySelect" class="form-label" data-i18n="selectCountry">Select Country</label>
+                                <div class="input-group">
+                                    <select id="countrySelect" class="form-select">
+                                        <option value="" disabled selected data-i18n="chooseCountry">Choose a country</option>
+                                    </select>
+                                    <span class="input-group-text flag-container">
+                                        <img id="countryFlag" src="assets/flags/global.svg" alt="Country Flag" class="flag-icon">
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="year-selector">
+                                <label for="yearSelect" class="form-label" data-i18n="year">Year</label>
+                                <select id="yearSelect" class="form-select"></select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="month-selector">
+                                <label for="monthSelect" class="form-label" data-i18n="month">Month</label>
+                                <select id="monthSelect" class="form-select">
+                                    <option value="all" selected data-i18n="allMonths">All Months</option>
+                                    <option value="0">January</option>
+                                    <option value="1">February</option>
+                                    <option value="2">March</option>
+                                    <option value="3">April</option>
+                                    <option value="4">May</option>
+                                    <option value="5">June</option>
+                                    <option value="6">July</option>
+                                    <option value="7">August</option>
+                                    <option value="8">September</option>
+                                    <option value="9">October</option>
+                                    <option value="10">November</option>
+                                    <option value="11">December</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button id="searchBtn" class="btn btn-primary flex-grow-1" type="button">
+                                <i class="fas fa-search me-2"></i><span data-i18n="search">Search</span>
+                            </button>
+                            <button id="favoriteCountryBtn" class="btn btn-outline-secondary" type="button" title="Pin country to quick bar" aria-label="Pin country to favorites">
+                                <i class="far fa-star"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="favoritesBar" class="favorites-bar mt-3 d-none" aria-label="Pinned countries"></div>
+                    <div id="statusBanner" class="status-banner mt-3 d-none" role="status"></div>
+                </section>
+
+                <div class="calendar-section mt-4">
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="calendar-view">
+                                <div id="calendar"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="holiday-list">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h2 class="h5 mb-0" data-i18n="upcomingHolidays">Upcoming Holidays</h2>
+                                            <span id="holidayCountBadge" class="badge bg-primary rounded-pill">0</span>
+                                        </div>
+                                        <div class="countdown mt-2">
+                                            <span id="nextHolidayCountdown"></span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="search-box mb-2">
+                                            <input type="text" id="holidaySearch" class="form-control" placeholder="Search holidays..." aria-label="Search holidays">
+                                        </div>
+                                        <div class="type-filter mb-3">
+                                            <select id="typeFilter" class="form-select form-select-sm" aria-label="Filter by holiday type">
+                                                <option value="all">All Types</option>
+                                                <option value="Public">Public</option>
+                                                <option value="Bank">Bank</option>
+                                                <option value="Observance">Observance</option>
+                                            </select>
+                                        </div>
+                                        <div id="holidayList" class="holiday-items">
+                                            <div class="empty-state">
+                                                <i class="fas fa-globe-americas"></i>
+                                                <p data-i18n="selectPrompt">Select a country to view holidays</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <div class="btn-group">
+                                            <button id="exportBtn" class="btn btn-outline-secondary btn-sm" type="button" disabled>
+                                                <i class="fas fa-download me-1"></i><span data-i18n="exportCsv">Export CSV</span>
+                                            </button>
+                                            <button id="exportJsonBtn" class="btn btn-outline-secondary btn-sm" type="button" disabled>
+                                                JSON
+                                            </button>
+                                        </div>
+                                        <div class="dropdown d-inline-block">
+                                            <button class="btn btn-primary btn-sm dropdown-toggle" type="button" id="addToCalendarDropdown" data-bs-toggle="dropdown" aria-expanded="false" disabled>
+                                                <i class="fas fa-calendar-plus me-1"></i><span data-i18n="addTo">Add to</span>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="addToCalendarDropdown">
+                                                <li><a class="dropdown-item" href="#" id="addToGoogle"><i class="fab fa-google me-2"></i>Google Calendar</a></li>
+                                                <li><a class="dropdown-item" href="#" id="addToICal"><i class="fas fa-calendar me-2"></i>Download iCal (.ics)</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Holiday Details Modal -->
+        <div class="modal fade" id="holidayModal" tabindex="-1" aria-labelledby="holidayModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title h5" id="holidayModalTitle">Holiday Details</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="holidayModalBody"></div>
+                    <div class="modal-footer">
+                        <a href="#" id="modalGoogleLink" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                            <i class="fab fa-google me-1"></i>Add to Google Calendar
+                        </a>
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <footer class="app-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <p class="mb-0">&copy; <span id="currentYear">2026</span> GlobalCalendar. All rights reserved.</p>
+                    <div class="footer-links">
+                        <span class="text-muted small">Data via Nager.Date API + Offline Fallback</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@5.11.3/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@5.11.3/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/list@5.11.3/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.7/dayjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="scripts/api.js"></script>
+    <script src="scripts/calendar.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html>
